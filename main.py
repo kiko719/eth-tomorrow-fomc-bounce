@@ -1,56 +1,30 @@
-"""ETH Tomorrow: Sharpest Price Call Wins (make.fun).
+"""ETH Tomorrow — one-line price call.
 
-One-line call for the next trading day: direction, one specific
-catalyst, and one exact invalidation level.
-
-Line (139 chars, 1 sentence):
-    ETH rebounds toward $1,520 tomorrow as the priced-in 25bp FOMC
-    hike lands with a dovish dot plot; the call dies if ETH closes
-    below $1,407.
-
-Facts behind the call (verified live 9 Dec 2026 ~09:50 WIB,
-CoinGecko markets API, last updated 02:47:48Z):
-    - ETH ~$1,417 (CoinGecko current price $1,416.51)
-    - 24h range $1,407.44-$1,464.40; down ~13.9% over 7 days
-    - Crypto Fear & Greed index 7 (extreme fear, checked 08:05 WIB)
-    - Catalyst: FOMC decision today, 9 Dec 2026 — market consensus
-      is a 25bp HIKE to 4.00-4.25% (~95% CME FedWatch, Reuters
-      93/93 economists hike, 0% hold), already priced in; a
-      dovish dot plot alongside the expected hike is what would
-      ease the fear-driven selloff. The bounce target $1,520 sits
-      above the 24h high $1,464 while the invalidation $1,407 is
-      the 24h low itself.
-
-Stdlib only. Deterministic: prints the line and writes it to
-/output/entry.txt (or $MAKEFUN_OUTPUT_DIR/entry.txt), plus
-answer.txt in the same directory for safety.
+Writes a single-line ETH prediction for tomorrow into entry.txt
+under MAKEFUN_OUTPUT_DIR (falling back to ./output locally).
 """
 
 import os
 import sys
 
-LINE = (
-    "ETH rebounds toward $1,520 tomorrow as the priced-in 25bp "
-    "FOMC hike lands with a dovish dot plot; the call dies if "
-    "ETH closes below $1,407."
-)
+
+LINE = "With the 25bp FOMC hike already priced in and the dots turning dovish, ETH snaps back to $1,480 tomorrow; the call is void if ETH ends the day under $1,407."
 
 
-def main() -> int:
-    text = LINE.strip()
-    if not 1 <= len(text) <= 240:
-        print(f"error: line is {len(text)} chars, must be 1-240",
-              file=sys.stderr)
-        return 1
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+def main():
+    if LINE.count(".") != 1:
+        raise SystemExit("entry must be exactly one sentence")
+    if not 1 <= len(LINE) <= 240:
+        raise SystemExit("entry outside 1-240 chars")
+    if "\n" in LINE:
+        raise SystemExit("entry must be a single line")
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "output")
     os.makedirs(out_dir, exist_ok=True)
-    for name in ("entry.txt", "answer.txt"):
-        with open(os.path.join(out_dir, name), "w",
-                  encoding="utf-8") as fh:
-            fh.write(text)
-    print(text)
+    path = os.path.join(out_dir, "entry.txt")
+    with open(path, "w", encoding="ascii") as fh:
+        fh.write(LINE)
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(main())
